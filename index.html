@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>👑 Raja Rani</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#f0c040;--gold-d:#9a7010;--bg:#07050f;--panel:#110e24;
+  --panel2:#1b1735;--border:rgba(240,192,64,0.15);--accent:#c94040;
+  --green:#3dbe7a;--text:#e8dfc8;--muted:#5e5878;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Crimson Pro',serif;min-height:100vh}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 10% 10%,rgba(240,192,64,0.06),transparent),
+    radial-gradient(ellipse 60% 50% at 90% 90%,rgba(201,64,64,0.06),transparent),
+    repeating-linear-gradient(60deg,transparent,transparent 80px,rgba(240,192,64,0.012) 80px,rgba(240,192,64,0.012) 81px);
+}
+
+/* screens */
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:1.2rem 1rem;position:relative;z-index:1}
+.screen.active{display:flex}
+
+/* logo */
+.logo{font-family:'Cinzel Decorative',cursive;font-size:clamp(1.6rem,6vw,2.8rem);color:var(--gold);text-shadow:0 0 40px rgba(240,192,64,0.35);text-align:center;margin-bottom:.2rem}
+.logo-sub{color:var(--muted);font-style:italic;font-size:1rem;text-align:center;margin-bottom:1.5rem}
+
+/* card */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:1.6rem;width:100%;max-width:420px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.card.wide{max-width:540px}
+.card-title{font-family:'Cinzel Decorative',cursive;font-size:.68rem;color:var(--gold);letter-spacing:.12em;margin-bottom:1rem;text-align:center}
+
+/* inputs */
+input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:.75rem 1rem;font-family:'Crimson Pro',serif;font-size:1.05rem;outline:none;transition:border-color .2s;margin-bottom:.75rem}
+input:focus{border-color:var(--gold)}
+label{color:var(--muted);font-size:.88rem;display:block;margin-bottom:.3rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;padding:.78rem 1.2rem;border-radius:10px;border:none;cursor:pointer;font-family:'Cinzel Decorative',cursive;font-size:.62rem;letter-spacing:.07em;transition:all .18s;margin-top:.4rem;touch-action:manipulation}
+.btn-gold{background:linear-gradient(135deg,#b88010,#f0c040);color:#160f00}
+.btn-gold:active{transform:scale(.97)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover,.btn-ghost:active{border-color:var(--gold);color:var(--gold)}
+.btn-green{background:linear-gradient(135deg,#186638,#3dbe7a);color:#001508}
+.btn-green:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+
+/* status */
+.status{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:.7rem 1rem;margin:.5rem 0;font-size:.95rem;color:var(--muted);text-align:center;font-style:italic;line-height:1.4}
+.status.gold{color:var(--gold);border-color:rgba(240,192,64,.3)}
+.status.green{color:var(--green);border-color:rgba(61,190,122,.3)}
+.status.red{color:var(--accent);border-color:rgba(201,64,64,.3)}
+
+/* timer ring */
+.timer-ring{position:relative;width:80px;height:80px;margin:0 auto .8rem}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring .bg{fill:none;stroke:var(--panel2);stroke-width:6}
+.timer-ring .fg{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cinzel Decorative',cursive;font-size:1.2rem;color:var(--gold)}
+
+/* player list */
+.plist{list-style:none;margin:.6rem 0}
+.plist li{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.98rem}
+.pip{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.pip.dim{background:var(--muted)}
+.ptag{margin-left:auto;font-size:.58rem;font-family:'Cinzel Decorative',cursive;color:var(--gold)}
+.ptag.ready{color:var(--green)}
+
+/* room code display */
+.code-box{background:var(--panel2);border:2px solid var(--gold);border-radius:14px;padding:1rem;text-align:center;margin:.8rem 0}
+.code-box .code{font-family:'Cinzel Decorative',cursive;font-size:2.4rem;color:var(--gold);letter-spacing:.2em;text-shadow:0 0 20px rgba(240,192,64,.4)}
+.code-box .code-label{color:var(--muted);font-size:.82rem;margin-bottom:.3rem}
+
+/* role reveal */
+.role-reveal{text-align:center;padding:1.5rem .5rem}
+.role-reveal .emoji{font-size:5.5rem;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.role-reveal .rname{font-family:'Cinzel Decorative',cursive;font-size:1.5rem;color:var(--gold);margin:.5rem 0 .2rem}
+.role-reveal .rpts{color:var(--green);font-size:1.2rem;font-weight:700}
+.role-reveal .rtip{color:var(--muted);font-style:italic;font-size:1rem;margin-top:.6rem;line-height:1.5}
+
+/* scoreboard */
+.score-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.45rem;margin:.6rem 0}
+.sc{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:.55rem;text-align:center;transition:border-color .3s}
+.sc.me{border-color:var(--gold);box-shadow:0 0 12px rgba(240,192,64,.12)}
+.sc .sn{font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .sp{color:var(--green);font-weight:700;font-size:1rem}
+.sc .se{font-size:1.2rem;margin-bottom:.15rem}
+
+/* guess */
+.guess-grid{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:.7rem 0}
+.gbtn{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:.55rem 1.1rem;cursor:pointer;font-family:'Crimson Pro',serif;font-size:1rem;transition:all .18s;touch-action:manipulation}
+.gbtn:active{border-color:var(--gold);color:var(--gold);transform:scale(.95)}
+
+/* result roles */
+.result-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:.4rem;margin:.7rem 0}
+.rr{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:.5rem;text-align:center}
+.rr .re{font-size:1.1rem}
+.rr .rrl{color:var(--muted);font-size:.65rem}
+
+/* final */
+.podium{list-style:none;max-width:360px;margin:0 auto 1.2rem}
+.podium li{display:flex;align-items:center;justify-content:space-between;padding:.6rem .8rem;border-bottom:1px solid var(--border);font-size:1rem}
+.podium li:first-child{background:rgba(240,192,64,.08);border-radius:8px 8px 0 0;font-size:1.1rem}
+.fp{color:var(--green);font-weight:700}
+
+/* spinner */
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .9s linear infinite;margin:.8rem auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* utils */
+.round-badge{display:inline-block;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.22);border-radius:20px;padding:.18rem .8rem;font-size:.75rem;color:var(--gold);margin-bottom:.5rem}
+.err{color:var(--accent);font-size:.88rem;text-align:center;margin-top:.4rem;min-height:1.1em}
+.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.5rem;font-style:italic}
+.mt{margin-top:.6rem}
+.or-div{display:flex;align-items:center;gap:.8rem;margin:.9rem 0;color:var(--muted);font-size:.9rem}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border)}
+</style>
+</head>
+<body>
+
+<!-- ══ HOME ══════════════════════════════════════════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="logo">👑 Raja Rani</div>
+  <div class="logo-sub">Multiplayer • Play Anywhere</div>
+  <div class="card">
+    <div class="card-title">⚔ HOST A NEW GAME</div>
+    <label>Your name</label>
+    <input id="h-name" placeholder="Enter your name" maxlength="20" autocomplete="off">
+    <div class="row2">
+      <div><label>Players</label><input id="h-players" type="number" min="5" max="20" value="5"></div>
+      <div><label>Rounds</label><input id="h-rounds" type="number" min="1" max="20" value="5"></div>
+    </div>
+    <button class="btn btn-gold" onclick="doHost()">Create Room 👑</button>
+
+    <div class="or-div">or</div>
+
+    <div class="card-title">🎮 JOIN A GAME</div>
+    <label>Your name</label>
+    <input id="j-name" placeholder="Enter your name" maxlength="20" autocomplete="off">
+    <label>Room code</label>
+    <input id="j-code" placeholder="e.g. ABCD" maxlength="6"
+      style="text-transform:uppercase;letter-spacing:.2em;font-size:1.3rem;text-align:center"
+      oninput="this.value=this.value.toUpperCase()" autocomplete="off">
+    <button class="btn btn-ghost" onclick="doJoin()">Join Room →</button>
+    <div class="err" id="home-err"></div>
+  </div>
+</div>
+
+<!-- ══ LOBBY ═════════════════════════════════════════════════════ -->
+<div class="screen" id="s-lobby">
+  <div class="logo">👑 Raja Rani</div>
+  <div class="card">
+    <div class="card-title">⏳ WAITING FOR PLAYERS</div>
+    <div class="timer-ring">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle class="bg" cx="40" cy="40" r="34"/>
+        <circle class="fg" id="timer-fg" cx="40" cy="40" r="34"
+          stroke-dasharray="213.6" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-num" id="timer-num">90</div>
+    </div>
+    <div class="code-box">
+      <div class="code-label">Room Code — share with friends</div>
+      <div class="code" id="lobby-code">????</div>
+    </div>
+    <div class="status gold" id="lobby-status">Waiting…</div>
+    <ul class="plist" id="lobby-plist"></ul>
+    <div id="host-ctrl" style="display:none">
+      <button class="btn btn-gold mt" id="start-btn" onclick="doStart()" disabled>Waiting…</button>
+    </div>
+    <div class="status" id="guest-wait" style="display:none">Waiting for host to start…</div>
+    <div class="err" id="lobby-err"></div>
+  </div>
+</div>
+
+<!-- ══ REVEAL ════════════════════════════════════════════════════ -->
+<div class="screen" id="s-reveal">
+  <div class="card">
+    <div class="round-badge" id="rv-badge">Round 1</div>
+    <div class="card-title">🃏 YOUR SECRET ROLE</div>
+    <div class="role-reveal" id="rv-role"></div>
+    <button class="btn btn-gold mt" onclick="doReady()">I've seen my role ✓</button>
+    <p class="note">Don't show your screen to anyone!</p>
+  </div>
+</div>
+
+<!-- ══ WAITING READY ═════════════════════════════════════════════ -->
+<div class="screen" id="s-wready">
+  <div class="card">
+    <div class="round-badge" id="wr-badge">Round 1</div>
+    <div class="card-title">WAITING FOR ALL PLAYERS</div>
+    <div class="spinner"></div>
+    <div class="status gold" id="wr-status">Checking cards…</div>
+    <ul class="plist" id="wr-plist"></ul>
+  </div>
+</div>
+
+<!-- ══ PLAY ══════════════════════════════════════════════════════ -->
+<div class="screen" id="s-play">
+  <div class="card wide">
+    <div class="round-badge" id="play-badge">Round 1</div>
+    <div class="score-grid" id="play-sb"></div>
+    <div id="play-body"></div>
+  </div>
+</div>
+
+<!-- ══ FINAL ═════════════════════════════════════════════════════ -->
+<div class="screen" id="s-final">
+  <div class="logo">🏆 Game Over</div>
+  <div class="card" style="margin-top:1rem">
+    <ol class="podium" id="final-podium"></ol>
+    <button class="btn btn-gold" onclick="location.reload()">Play Again 🔄</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════════
+const API    = "/api/game";
+const POLL   = 2500; // ms
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let myName    = "";
+let myRoom    = "";
+let isHost    = false;
+let pollTimer = null;
+let lastUpdatedAt = 0;
+let readySent = false;
+
+// ═══════════════════════════════════════════════════════
+//  API HELPER
+// ═══════════════════════════════════════════════════════
+async function api(payload) {
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, roomCode: myRoom }),
+    });
+    return await res.json();
+  } catch(e) {
+    return { error: "Network error" };
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCREENS
+// ═══════════════════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function genCode() {
+  return Array.from({length:4}, () =>
+    "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 23)]
+  ).join("");
+}
+
+// ═══════════════════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════════════════
+async function doHost() {
+  const name    = document.getElementById("h-name").value.trim();
+  const players = parseInt(document.getElementById("h-players").value) || 5;
+  const rounds  = parseInt(document.getElementById("h-rounds").value) || 5;
+  const err     = document.getElementById("home-err");
+  if (!name) { err.textContent = "Enter your name"; return; }
+
+  err.textContent = "Creating room…";
+  myName = name; isHost = true;
+  myRoom = genCode();
+
+  const res = await api({ action:"create", hostName:name, maxPlayers:players, totalRounds:rounds });
+  if (res.error) { err.textContent = res.error; return; }
+
+  err.textContent = "";
+  startPolling();
+  handleRoom(res.room);
+}
+
+async function doJoin() {
+  const name = document.getElementById("j-name").value.trim();
+  const code = document.getElementById("j-code").value.trim().toUpperCase();
+  const err  = document.getElementById("home-err");
+  if (!name) { err.textContent = "Enter your name"; return; }
+  if (code.length < 4) { err.textContent = "Enter the room code"; return; }
+
+  err.textContent = "Joining…";
+  myName = name; isHost = false; myRoom = code;
+
+  const res = await api({ action:"join", playerName:name });
+  if (res.error) { err.textContent = res.error; return; }
+
+  err.textContent = "";
+  startPolling();
+  handleRoom(res.room);
+}
+
+// ═══════════════════════════════════════════════════════
+//  LOBBY
+// ═══════════════════════════════════════════════════════
+function renderLobby(room) {
+  show("s-lobby");
+  document.getElementById("lobby-code").textContent = room.roomCode;
+
+  const filled = room.players.length, max = room.maxPlayers;
+  document.getElementById("lobby-status").textContent =
+    filled >= max ? `Room full (${filled}/${max}) — host can start!`
+                  : `${filled} / ${max} players joined`;
+
+  const ul = document.getElementById("lobby-plist");
+  ul.innerHTML = "";
+  room.players.forEach(p => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="pip"></span><span>${p.name}</span>${p.isHost ? '<span class="ptag">HOST</span>' : ""}`;
+    ul.appendChild(li);
+  });
+
+  updateTimer(room.lobbyDeadline);
+
+  if (isHost) {
+    document.getElementById("host-ctrl").style.display = "block";
+    document.getElementById("guest-wait").style.display = "none";
+    const btn = document.getElementById("start-btn");
+    if (filled >= max) {
+      btn.disabled = false; btn.textContent = "Start Game ▶";
+    } else if (filled >= 5) {
+      btn.disabled = false; btn.textContent = `Force Start (${filled} players)`;
+    } else {
+      btn.disabled = true; btn.textContent = `Waiting… (${filled}/${max})`;
+    }
+  } else {
+    document.getElementById("host-ctrl").style.display = "none";
+    document.getElementById("guest-wait").style.display = "block";
+  }
+}
+
+async function doStart() {
+  document.getElementById("start-btn").disabled = true;
+  const res = await api({ action:"start", playerName:myName });
+  if (res.error) {
+    document.getElementById("lobby-err").textContent = res.error;
+    document.getElementById("start-btn").disabled = false;
+    return;
+  }
+  handleRoom(res.room);
+}
+
+// ═══════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════
+const CIRC = 213.6;
+function updateTimer(deadline) {
+  if (!deadline) return;
+  const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  document.getElementById("timer-num").textContent = remaining;
+  const pct = Math.min(1, remaining / 90);
+  const fg  = document.getElementById("timer-fg");
+  fg.style.strokeDashoffset = CIRC * (1 - pct);
+  fg.style.stroke = remaining < 20 ? "var(--accent)" : remaining < 45 ? "#f0a040" : "var(--gold)";
+}
+
+// ═══════════════════════════════════════════════════════
+//  REVEAL
+// ═══════════════════════════════════════════════════════
+function renderReveal(room) {
+  if (document.getElementById("s-wready").classList.contains("active")) return;
+  show("s-reveal");
+  document.getElementById("rv-badge").textContent = `Round ${room.round} of ${room.totalRounds}`;
+  const r = room.myRole;
+  document.getElementById("rv-role").innerHTML = r ? `
+    <div class="emoji">${r.emoji}</div>
+    <div class="rname">${r.name}</div>
+    <div class="rpts">${r.pts > 0 ? "+" + r.pts + " pts" : "0 pts"}</div>
+    <div class="rtip">${getTip(r.name)}</div>
+  ` : '<div class="spinner"></div>';
+  readySent = false;
+}
+
+function getTip(name) {
+  return {
+    Raja:   "You are the King! Stay calm and regal 👑",
+    Rani:   "You are the Queen! Elegance is your shield 👸",
+    Mantri: "You are the Minister! Keep your counsel 🤵",
+    Police: "Catch the Thief! Watch everyone carefully 🕵️",
+    Thief:  "Don't get caught! Blend in perfectly 🤫",
+  }[name] || "";
+}
+
+async function doReady() {
+  if (readySent) return;
+  readySent = true;
+  const res = await api({ action:"ready", playerName:myName });
+  if (res.error) { readySent = false; return; }
+  show("s-wready");
+  handleRoom(res.room);
+}
+
+// ═══════════════════════════════════════════════════════
+//  WAITING READY
+// ═══════════════════════════════════════════════════════
+function renderWaitingReady(room) {
+  show("s-wready");
+  document.getElementById("wr-badge").textContent = `Round ${room.round} of ${room.totalRounds}`;
+  const ready = room.players.filter(p => p.ready).length;
+  document.getElementById("wr-status").textContent = `${ready} / ${room.players.length} ready`;
+  const ul = document.getElementById("wr-plist");
+  ul.innerHTML = "";
+  room.players.forEach(p => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="pip ${p.ready ? "" : "dim"}"></span><span>${p.name}</span>
+      <span style="margin-left:auto;font-size:.82rem;color:${p.ready ? "var(--green)" : "var(--muted)"}">
+        ${p.ready ? "Ready ✓" : "…"}
+      </span>`;
+    ul.appendChild(li);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  PLAY
+// ═══════════════════════════════════════════════════════
+function renderPlay(room) {
+  show("s-play");
+  document.getElementById("play-badge").textContent = `Round ${room.round} of ${room.totalRounds}`;
+
+  // Scoreboard
+  const sb = document.getElementById("play-sb");
+  sb.innerHTML = "";
+  room.players.forEach(p => {
+    const d  = document.createElement("div");
+    d.className = "sc" + (p.name === myName ? " me" : "");
+    const emoji = room.roundResult && p.role ? p.role.emoji
+                : (p.name === myName && room.myRole ? room.myRole.emoji : "🃏");
+    d.innerHTML = `<div class="se">${emoji}</div>
+      <div class="sn">${p.name}${p.name === myName ? " ★" : ""}</div>
+      <div class="sp">${p.score}</div>`;
+    sb.appendChild(d);
+  });
+
+  const body = document.getElementById("play-body");
+  body.innerHTML = "";
+
+  // ── Result ──
+  if (room.roundResult) {
+    const res = room.roundResult;
+    const banner = document.createElement("div");
+    banner.className = "status " + (res.correct ? "green" : "red");
+    banner.textContent = res.correct
+      ? `✅ ${res.guesser} caught the Thief (${res.thief})! Everyone earns points.`
+      : `❌ ${res.guesser} guessed ${res.guessed}, but Thief was ${res.thief}! Thief steals 400 pts!`;
+    body.appendChild(banner);
+
+    // Show all roles
+    if (room.players.some(p => p.role)) {
+      const grid = document.createElement("div");
+      grid.className = "result-roles";
+      room.players.forEach(p => {
+        const d = document.createElement("div");
+        d.className = "rr";
+        d.innerHTML = p.role
+          ? `<div class="re">${p.role.emoji}</div><div>${p.name}</div><div class="rrl">${p.role.name}</div>`
+          : `<div class="re">🃏</div><div>${p.name}</div>`;
+        grid.appendChild(d);
+      });
+      body.appendChild(grid);
+    }
+
+    if (isHost) {
+      const btn = document.createElement("button");
+      btn.className = "btn " + (room.round < room.totalRounds ? "btn-gold" : "btn-green") + " mt";
+      btn.textContent = room.round < room.totalRounds
+        ? `Next Round (${room.round + 1}/${room.totalRounds}) ▶`
+        : "🏆 See Final Results";
+      btn.onclick = doNext;
+      body.appendChild(btn);
+    } else {
+      const w = document.createElement("div");
+      w.className = "status mt";
+      w.textContent = room.round < room.totalRounds
+        ? "Waiting for host to start next round…"
+        : "Waiting for final results…";
+      body.appendChild(w);
+    }
+    return;
+  }
+
+  // ── Police guessing ──
+  if (room.isPolice && !room.guess) {
+    const d = document.createElement("div");
+    d.className = "status gold";
+    d.textContent = "👮 You are the Police! Guess who the Thief is:";
+    body.appendChild(d);
+    const grid = document.createElement("div");
+    grid.className = "guess-grid";
+    room.players.forEach(p => {
+      if (p.name === myName) return;
+      const btn = document.createElement("button");
+      btn.className = "gbtn";
+      btn.textContent = p.name;
+      btn.onclick = () => doGuess(p.name);
+      grid.appendChild(btn);
+    });
+    body.appendChild(grid);
+  } else if (room.guess) {
+    const d = document.createElement("div");
+    d.className = "status gold";
+    d.textContent = `⏳ ${room.guess.by} is making their guess…`;
+    body.appendChild(d);
+  } else {
+    const d = document.createElement("div");
+    d.className = "status";
+    d.innerHTML = `👀 Waiting for <strong>${room.police}</strong> (Police) to guess the Thief…`;
+    body.appendChild(d);
+  }
+}
+
+async function doGuess(target) {
+  document.querySelectorAll(".gbtn").forEach(b => b.disabled = true);
+  const res = await api({ action:"guess", playerName:myName, target });
+  if (res.error) {
+    document.querySelectorAll(".gbtn").forEach(b => b.disabled = false);
+    return;
+  }
+  handleRoom(res.room);
+}
+
+async function doNext() {
+  const res = await api({ action:"next", playerName:myName });
+  if (!res.error) handleRoom(res.room);
+}
+
+// ═══════════════════════════════════════════════════════
+//  FINAL
+// ═══════════════════════════════════════════════════════
+function renderFinal(room) {
+  stopPolling();
+  show("s-final");
+  const sorted = [...room.players].sort((a,b) => b.score - a.score);
+  const medals = ["🥇","🥈","🥉"];
+  const ol = document.getElementById("final-podium");
+  ol.innerHTML = "";
+  sorted.forEach((p, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${medals[i]||(i+1)+"."} ${p.name}${p.name===myName?" (you)":""}</span>
+      <span class="fp">${p.score} pts</span>`;
+    ol.appendChild(li);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  ROOM HANDLER — routes to correct screen
+// ═══════════════════════════════════════════════════════
+function handleRoom(room) {
+  if (!room) return;
+  lastUpdatedAt = room.updatedAt || 0;
+
+  if      (room.phase === "lobby")  renderLobby(room);
+  else if (room.phase === "reveal") renderReveal(room);
+  else if (room.phase === "play")   {
+    // If I just marked ready and others haven't, show waiting screen
+    const myPlayer = room.players.find(p => p.name === myName);
+    if (myPlayer?.ready && room.players.some(p => !p.ready)) {
+      renderWaitingReady(room);
+    } else {
+      renderPlay(room);
+    }
+  }
+  else if (room.phase === "final")  renderFinal(room);
+}
+
+// ═══════════════════════════════════════════════════════
+//  POLLING
+// ═══════════════════════════════════════════════════════
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(poll, POLL);
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function poll() {
+  const res = await api({ action:"poll", playerName:myName });
+  if (res.error || !res.room) return;
+  const room = res.room;
+
+  // Update lobby timer always
+  if (room.phase === "lobby") updateTimer(room.lobbyDeadline);
+
+  // Only re-render if something changed
+  if (room.updatedAt !== lastUpdatedAt) {
+    handleRoom(room);
+  }
+
+  // If on waiting-ready screen, always refresh player list
+  if (document.getElementById("s-wready").classList.contains("active")) {
+    renderWaitingReady(room);
+    if (room.phase === "play") renderPlay(room);
+  }
+
+  if (room.phase === "final") { renderFinal(room); }
+}
+</script>
+</body>
+</html>
